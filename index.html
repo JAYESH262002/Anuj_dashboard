@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseHR — HR Professional App Dashboard (HRMM504 CA 2)</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --navy: #0F172A;
+      --navy-soft: #1E293B;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --teal-soft: #ECFDF5;
+      --teal-text: #065F46;
+      --coral: #EA580C;
+      --coral-soft: #FFF7ED;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --success: #059669;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: none; }
+    svg.icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+    svg.icon-lg { width: 20px; height: 20px; flex-shrink: 0; }
+    .hidden { display: none !important; }
+    .container { max-width: 1320px; margin: 0 auto; width: 100%; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--navy); color: #FFFFFF;
+      border-bottom: 1px solid #1E293B;
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #14B8A6);
+      color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; flex-shrink: 0;
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; color: #FFFFFF; }
+    .brand-sub { font-size: 12px; color: #94A3B8; }
+    .pill-sync {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(20, 184, 166, 0.18); color: #5EEAD4;
+    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ctrl-btn, .ctrl-select {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--navy-soft); color: #F8FAFC; border: 1px solid #334155;
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    .ctrl-btn:hover, .ctrl-select:hover { background: #334155; }
+    .badge-err {
+      padding: 1px 6px; border-radius: 999px;
+      background: var(--coral); color: #FFFFFF; font-size: 12px; font-weight: 700;
+    }
+
+    /* Layout Shell (Mobile-First, Desktop Media Query AFTER Base) */
+    .shell {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px 20px 32px;
+    }
+    .sidebar {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sidebar.mobile-open { display: flex; }
+    .mobile-tabs-wrap { display: block; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .mobile-tabs { display: inline-flex; gap: 6px; }
+    .mobile-menu-btn { display: inline-flex; }
+    .main { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Cards & Helpers */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .subcard {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Buttons & Inputs */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--teal); color: #FFFFFF; border-radius: 8px;
+      padding: 8px 13px; font-size: 12px; font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-outline {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 500;
+    }
+    .btn-outline:hover { background: var(--surface-subtle); }
+    .input {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 12px; width: 100%;
+    }
+    .input:focus { outline: 2px solid rgba(13, 148, 136, 0.25); border-color: var(--teal); }
+
+    /* Navigation */
+    .nav-label {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em; padding: 0 6px;
+    }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; text-align: left;
+      color: var(--text); transition: background 0.15s ease;
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-btn-tag { font-size: 12px; color: var(--muted); }
+    .nav-btn.active { background: var(--teal); color: #FFFFFF; font-weight: 600; }
+    .nav-btn.active .nav-btn-tag { color: #CCFBF1; }
+    .nav-btn:not(.active):hover { background: var(--bg); }
+    .mobile-tab-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .mobile-tab-btn.active { background: var(--teal); color: #FFFFFF; border-color: var(--teal); font-weight: 600; }
+
+    /* Grids */
+    .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-4-mini { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .profile-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px;
+      background: var(--teal-soft); color: var(--teal-text);
+      font-size: 12px; font-weight: 600;
+    }
+    .pill-coral { background: var(--coral-soft); color: var(--coral); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+
+    .kpi-icon-box {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 580px; }
+    th { color: var(--muted); font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Dropdown & Modal */
+    .notif-wrap { position: relative; }
+    .notif-dropdown {
+      position: absolute; right: 0; top: calc(100% + 8px); width: 310px; z-index: 40;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; max-width: 420px; width: 100%; padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Responsive Breakpoints (Placed AFTER Base Rules!) */
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-4-mini { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .profile-grid { grid-template-columns: 280px 1fr; }
+    }
+    @media (min-width: 1024px) {
+      .shell { flex-direction: row; align-items: flex-start; }
+      .sidebar { display: flex !important; width: 252px !important; flex: 0 0 252px; }
+      .mobile-tabs-wrap { display: none !important; }
+      .mobile-menu-btn { display: none !important; }
+    }
+    @media (min-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .grid-3 { grid-template-columns: 1.65fr 1fr; }
+    }
+
+    /* Wireframe Mode (For CA 2 Q1 Low-Fidelity Screenshots) */
+    .wireframe-mode * { border-radius: 2px !important; box-shadow: none !important; }
+    .wireframe-mode .topbar { background: #FFFFFF !important; color: #0F172A !important; border-bottom: 2px solid #0F172A !important; }
+    .wireframe-mode .brand-title, .wireframe-mode .brand-sub { color: #0F172A !important; }
+    .wireframe-mode .brand-logo { background: #E2E8F0 !important; color: #0F172A !important; border: 1.5px solid #0F172A !important; }
+    .wireframe-mode .ctrl-btn, .wireframe-mode .ctrl-select,
+    .wireframe-mode .card, .wireframe-mode .subcard {
+      background: #FFFFFF !important; color: #0F172A !important; border: 1.5px dashed #64748B !important;
+    }
+    .wireframe-mode .btn-primary, .wireframe-mode .nav-btn.active, .wireframe-mode .mobile-tab-btn.active,
+    .wireframe-mode .pill, .wireframe-mode .pill-sync, .wireframe-mode .badge-err, .wireframe-mode .kpi-icon-box {
+      background: #E2E8F0 !important; color: #0F172A !important; border: 1.5px solid #0F172A !important;
+    }
+    .wireframe-mode svg rect, .wireframe-mode .bar-fill { fill: #94A3B8 !important; background: #94A3B8 !important; }
+
+    /* Mobile Preview Mode Override */
+    .mobile-frame {
+      max-width: 396px; margin: 16px auto; border: 3px solid var(--navy); border-radius: 24px; overflow: hidden;
+      box-shadow: var(--shadow-md); background: var(--bg);
+    }
+    .mobile-frame .shell { flex-direction: column !important; padding: 12px !important; }
+    .mobile-frame .sidebar { display: none !important; width: 100% !important; flex: none !important; }
+    .mobile-frame .sidebar.mobile-open { display: flex !important; }
+    .mobile-frame .mobile-tabs-wrap { display: block !important; }
+    .mobile-frame .mobile-menu-btn { display: inline-flex !important; }
+    .mobile-frame .kpi-grid,
+    .mobile-frame .grid-3,
+    .mobile-frame .grid-2,
+    .mobile-frame .profile-grid { grid-template-columns: 1fr !important; }
+  </style>
+</head>
+<body>
+  <div id="appRoot">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <button id="mobileMenuBtn" type="button" class="ctrl-btn mobile-menu-btn" aria-label="Toggle Menu">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="brand-logo">PH</div>
+          <div>
+            <div class="brand-title-row">
+              <span class="brand-title">PulseHR</span>
+              <span class="pill-sync">
+                <svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                0.14s Sync
+              </span>
+            </div>
+            <div class="brand-sub">HRMM504 · Unified HR Operations, Engagement &amp; Self-Service</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <select id="personaSelect" class="ctrl-select" aria-label="Select User Persona">
+            <option value="manager">Megha M. · HR Manager</option>
+            <option value="executive">Balkar Sohal · HR Executive</option>
+            <option value="recruiter">Riya Sharma · Recruiter</option>
+            <option value="employee">Arjun Verma · Employee</option>
+          </select>
+          <button id="wireframeToggle" type="button" class="ctrl-btn">Mode: UI</button>
+          <button id="viewportToggle" type="button" class="ctrl-btn">View: Desktop</button>
+          <button id="helpBtn" type="button" class="ctrl-btn">Help / FAQ</button>
+          <div class="notif-wrap">
+            <button id="notifBtn" type="button" class="ctrl-btn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+              Alerts <span id="notifBadge" class="badge-err">4</span>
+            </button>
+            <div id="notifDropdown" class="notif-dropdown hidden">
+              <div class="row-between" style="padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border);">
+                <strong style="font-size:12px;">Real-Time HR Alerts</strong>
+                <button id="markAllReadBtn" type="button" style="font-size:12px;color:var(--teal);font-weight:600;">Clear all</button>
+              </div>
+              <div id="notifList" class="stack-sm" style="max-height:220px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main App Shell -->
+    <div class="container shell">
+      <!-- Left Sidebar -->
+      <aside id="sidebarNav" class="sidebar">
+        <div class="card stack-sm">
+          <div class="nav-label">CA 2 Key Screens</div>
+          <nav id="navButtons" class="stack-sm" style="gap:4px;">
+            <button data-screen="dashboard" class="nav-btn active">
+              <span class="nav-btn-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                1. Dashboard
+              </span>
+              <span class="nav-btn-tag">Home</span>
+            </button>
+            <button data-screen="profile" class="nav-btn">
+              <span class="nav-btn-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg>
+                2. Employee Profile
+              </span>
+              <span class="nav-btn-tag">Self-Service</span>
+            </button>
+            <button data-screen="performance" class="nav-btn">
+              <span class="nav-btn-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+                3. Performance Review
+              </span>
+              <span class="nav-btn-tag">PMS</span>
+            </button>
+            <button data-screen="communication" class="nav-btn">
+              <span class="nav-btn-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                4. Communication
+              </span>
+              <span class="nav-btn-tag">Chat</span>
+            </button>
+            <button data-screen="auth" class="nav-btn">
+              <span class="nav-btn-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                5. Login / Register
+              </span>
+              <span class="nav-btn-tag">Auth</span>
+            </button>
+            <button data-screen="userflow" class="nav-btn">
+              <span class="nav-btn-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h4l4-6h2M11 12l4 6h2"/></svg>
+                6. User Flow Diagram
+              </span>
+              <span class="nav-btn-tag">UX</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- CA 1 Research Gap Metrics -->
+        <div class="card stack-sm">
+          <div style="font-size:12px;font-weight:700;">CA 1 Pain Points Solved</div>
+          <div class="stack-sm" style="font-size:12px;color:var(--muted);">
+            <div class="row-between"><span>Report Load Speed</span><strong style="color:var(--success);">0.14s</strong></div>
+            <div class="row-between"><span>Workflow Alignment</span><strong style="color:var(--success);">92%</strong></div>
+            <div class="row-between"><span>Record Edit Friction</span><strong style="color:var(--teal);">Audit Log</strong></div>
+            <div class="row-between"><span>Staff Training Time</span><strong style="color:var(--teal);">&lt;15 min</strong></div>
+            <div class="row-between"><span>Data Security</span><strong style="color:var(--text);">AES-256</strong></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mobile Horizontal Screen Strip -->
+      <div class="mobile-tabs-wrap">
+        <div id="mobileTabs" class="mobile-tabs"></div>
+      </div>
+
+      <!-- Main Workspace -->
+      <main class="main">
+        <!-- SCREEN 1: DASHBOARD -->
+        <section id="screen-dashboard" class="screen-panel stack">
+          <!-- Welcome & Quick Action Header -->
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <div class="row-wrap">
+                  <h2 id="welcomeTitle" style="font-size:17px;font-weight:700;">Welcome back, Megha M.</h2>
+                  <span id="roleTag" class="pill">HR Manager · Strategic Oversight</span>
+                </div>
+                <p id="welcomeSubtitle" style="font-size:12px;color:var(--muted);margin-top:4px;">
+                  Real-time attendance, instant analytics, onboarding, benefits, and approvals in one zero-lag hub.
+                </p>
+              </div>
+              <div class="row-wrap">
+                <button id="applyLeaveBtn" type="button" class="btn-outline">+ Apply Leave</button>
+                <button id="customizeToggleBtn" type="button" class="btn-outline">Customize Widgets</button>
+                <button id="syncPayrollBtn" type="button" class="btn-primary">One-Click Payroll Sync</button>
+              </div>
+            </div>
+
+            <!-- Modular Customization Drawer (Solves Zero Customization) -->
+            <div id="customizePanel" class="hidden" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;">
+              <div style="font-weight:600;margin-bottom:6px;">Modular Dashboard Layout (Toggle Active Sections):</div>
+              <div class="row-wrap" style="gap:16px;">
+                <label><input type="checkbox" class="widget-toggle" data-widget="kpiSection" checked /> KPI Summary</label>
+                <label><input type="checkbox" class="widget-toggle" data-widget="analyticsSection" checked /> Zero-Lag Analytics</label>
+                <label><input type="checkbox" class="widget-toggle" data-widget="approvalsSection" checked /> Live Approvals</label>
+                <label><input type="checkbox" class="widget-toggle" data-widget="onboardingSection" checked /> Onboarding &amp; Benefits</label>
+                <label><input type="checkbox" class="widget-toggle" data-widget="recordsSection" checked /> Records &amp; Audit Trail</label>
+              </div>
+            </div>
+
+            <!-- Action Toast -->
+            <div id="syncBanner" class="hidden subcard row-between" style="background:var(--teal-soft);color:var(--teal-text);font-size:12px;font-weight:500;">
+              <span id="syncBannerText">Payroll &amp; attendance synced across 248 records in 0.14s with full audit log.</span>
+              <button type="button" onclick="document.getElementById('syncBanner').classList.add('hidden')" style="text-decoration:underline;font-size:12px;font-weight:600;">Dismiss</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Summary Cards -->
+          <div id="kpiSection" class="kpi-grid"></div>
+
+          <!-- Analytics + Live Approvals -->
+          <div class="grid-3">
+            <!-- Zero-Lag Analytics -->
+            <div id="analyticsSection" class="card stack">
+              <div class="row-between">
+                <div>
+                  <h3 style="font-size:14px;font-weight:700;">Weekly Attendance &amp; Workflow Coverage</h3>
+                  <p style="font-size:12px;color:var(--muted);">Instant client-side reporting · Zero report loading latency</p>
+                </div>
+                <div class="row-wrap">
+                  <select id="deptFilter" class="input" style="width:auto;">
+                    <option value="all">All Departments</option>
+                    <option value="eng">Engineering</option>
+                    <option value="sales">Sales &amp; Ops</option>
+                    <option value="hr">HR &amp; Admin</option>
+                  </select>
+                  <button id="exportCsvBtn" type="button" class="btn-outline">Export CSV</button>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <svg id="attendanceChart" viewBox="0 0 560 190" style="width:100%;min-width:320px;height:180px;"></svg>
+              </div>
+              <div class="grid-4-mini" style="padding-top:10px;border-top:1px solid var(--border);">
+                <div class="subcard"><div style="font-size:12px;color:var(--muted);">Attendance</div><strong style="color:var(--teal);">96%</strong></div>
+                <div class="subcard"><div style="font-size:12px;color:var(--muted);">Payroll Sync</div><strong style="color:var(--navy);">99%</strong></div>
+                <div class="subcard"><div style="font-size:12px;color:var(--muted);">Leave Mgmt</div><strong style="color:var(--coral);">91%</strong></div>
+                <div class="subcard"><div style="font-size:12px;color:var(--muted);">Policy Ack.</div><strong style="color:var(--blue);">88%</strong></div>
+              </div>
+            </div>
+
+            <!-- Real-Time Approvals -->
+            <div id="approvalsSection" class="card stack">
+              <div class="row-between">
+                <h3 style="font-size:14px;font-weight:700;">Real-Time Approvals</h3>
+                <span id="pendingCountPill" class="pill pill-coral">3 pending</span>
+              </div>
+              <div id="approvalList" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <!-- Onboarding & Benefits Management (CA 1 Q3 Features) -->
+          <div id="onboardingSection" class="grid-2">
+            <div class="card stack">
+              <div class="row-between">
+                <div>
+                  <h3 style="font-size:14px;font-weight:700;">Employee Onboarding Tracker</h3>
+                  <p style="font-size:12px;color:var(--muted);">Automated Day-1 checklists for new hires (Riya Sharma · Recruiter)</p>
+                </div>
+                <span class="pill">2 Active Hires</span>
+              </div>
+              <div id="onboardingList" class="stack-sm" style="font-size:12px;"></div>
+            </div>
+
+            <div class="card stack">
+              <div class="row-between">
+                <div>
+                  <h3 style="font-size:14px;font-weight:700;">Benefits &amp; Self-Service Portal</h3>
+                  <p style="font-size:12px;color:var(--muted);">Health insurance, PF/tax compliance, and instant payslip access</p>
+                </div>
+                <span class="pill pill-blue">Enrolled: 96%</span>
+              </div>
+              <div class="grid-2" style="gap:10px;font-size:12px;">
+                <div class="subcard">
+                  <div style="color:var(--muted);">Group Health Cover</div>
+                  <strong style="font-size:14px;">Rs 5,00,000</strong>
+                  <div style="color:var(--success);margin-top:2px;">Active · 238/248 staff</div>
+                </div>
+                <div class="subcard">
+                  <div style="color:var(--muted);">PF &amp; Gratuity Sync</div>
+                  <strong style="font-size:14px;">100% Filed</strong>
+                  <div style="color:var(--muted);margin-top:2px;">Next run: 31 Dec 2026</div>
+                </div>
+                <div class="subcard">
+                  <div style="color:var(--muted);">Learning &amp; Upskilling</div>
+                  <strong style="font-size:14px;">14 Courses</strong>
+                  <div style="color:var(--teal);margin-top:2px;">Self-paced E-Learning</div>
+                </div>
+                <div class="subcard">
+                  <div style="color:var(--muted);">AI Helpbot Queries</div>
+                  <strong style="font-size:14px;">94% Auto-Solved</strong>
+                  <div style="color:var(--muted);margin-top:2px;">Avg reply: 1.2s</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Employee Attendance & Payroll Audit Table -->
+          <div id="recordsSection" class="card stack">
+            <div class="row-between">
+              <div>
+                <h3 style="font-size:14px;font-weight:700;">Employee Records &amp; Frictionless Editing</h3>
+                <p style="font-size:12px;color:var(--muted);">Direct inline edits with automatic audit trail (solves greytHR edit friction)</p>
+              </div>
+              <input id="recordSearch" type="text" placeholder="Search employee or dept..." class="input" style="max-width:230px;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee</th><th>Department</th><th>Attendance</th><th>Overtime</th><th>Payroll Status</th><th style="text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+              </table>
+            </div>
+            <div style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;">
+              <div style="font-weight:600;margin-bottom:4px;">Recent Audit Trail</div>
+              <div id="auditLogList" style="color:var(--muted);" class="stack-sm"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: EMPLOYEE PROFILE -->
+        <section id="screen-profile" class="screen-panel hidden">
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <h2 style="font-size:16px;font-weight:700;">Employee Profile &amp; Self-Service</h2>
+                <p style="font-size:12px;color:var(--muted);">View attendance, leave balances, benefits, payslips, and policy status</p>
+              </div>
+              <select id="profilePicker" class="input" style="max-width:250px;">
+                <option value="0">Arjun Verma · Software Engineer</option>
+                <option value="1">Megha M. · HR Manager</option>
+                <option value="2">Balkar Sohal · HR Executive</option>
+                <option value="3">Riya Sharma · Talent Recruiter</option>
+              </select>
+            </div>
+            <div id="profileDetailCard" class="profile-grid"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: PERFORMANCE REVIEW -->
+        <section id="screen-performance" class="screen-panel hidden">
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <h2 style="font-size:16px;font-weight:700;">Performance Review Interface</h2>
+                <p style="font-size:12px;color:var(--muted);">Q4 2026 Appraisal Cycle · Goal tracking &amp; instant 360° feedback</p>
+              </div>
+              <span class="pill">Cycle Active · Due 20 Dec</span>
+            </div>
+            <div class="grid-2">
+              <div class="subcard stack">
+                <strong style="font-size:13px;">Active OKRs &amp; KPIs — Arjun Verma</strong>
+                <div class="stack" style="font-size:12px;">
+                  <div>
+                    <div class="row-between"><span>Sprint Delivery Accuracy</span><strong>92%</strong></div>
+                    <div style="height:8px;background:var(--border);border-radius:99px;margin-top:4px;overflow:hidden;"><div class="bar-fill" style="width:92%;height:100%;background:var(--teal);"></div></div>
+                  </div>
+                  <div>
+                    <div class="row-between"><span>Code Review &amp; Quality</span><strong>88%</strong></div>
+                    <div style="height:8px;background:var(--border);border-radius:99px;margin-top:4px;overflow:hidden;"><div class="bar-fill" style="width:88%;height:100%;background:var(--navy);"></div></div>
+                  </div>
+                  <div>
+                    <div class="row-between"><span>Cross-Team Collaboration</span><strong>95%</strong></div>
+                    <div style="height:8px;background:var(--border);border-radius:99px;margin-top:4px;overflow:hidden;"><div class="bar-fill" style="width:95%;height:100%;background:var(--coral);"></div></div>
+                  </div>
+                </div>
+              </div>
+              <form id="reviewForm" class="subcard stack" style="font-size:12px;">
+                <strong style="font-size:13px;">Submit Manager Evaluation</strong>
+                <label>
+                  <span style="color:var(--muted);">Overall Rating (1–5)</span>
+                  <input id="ratingRange" type="range" min="1" max="5" step="0.5" value="4.5" style="width:100%;margin-top:4px;" />
+                  <strong id="ratingValue">4.5 / 5.0 (Exceeds Expectations)</strong>
+                </label>
+                <label>
+                  <span style="color:var(--muted);">Feedback Summary</span>
+                  <textarea rows="3" class="input" style="margin-top:4px;">Consistently delivered milestones ahead of schedule and mentored two junior analysts.</textarea>
+                </label>
+                <button type="submit" class="btn-primary" style="align-self:flex-start;">Save Review &amp; Notify Employee</button>
+                <div id="reviewSavedMsg" class="hidden" style="color:var(--success);font-weight:600;">Evaluation saved and real-time notification sent.</div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: COMMUNICATION -->
+        <section id="screen-communication" class="screen-panel hidden">
+          <div class="grid-2">
+            <div class="card stack">
+              <div class="row-between">
+                <h2 style="font-size:14px;font-weight:700;">Org Announcements &amp; Policy Reviews</h2>
+                <span class="pill">88% Acknowledged</span>
+              </div>
+              <div class="subcard" style="font-size:12px;">
+                <div class="row-between"><strong>Updated Hybrid Work Policy 2027</strong><strong style="color:var(--success);">Active</strong></div>
+                <p style="color:var(--muted);margin-top:4px;">All staff requested to acknowledge updated core collaboration hours by Friday.</p>
+              </div>
+              <div class="subcard" style="font-size:12px;">
+                <div class="row-between"><strong>Q4 Payroll Cut-Off Reminder</strong><strong style="color:var(--coral);">Action Due</strong></div>
+                <p style="color:var(--muted);margin-top:4px;">Submit overtime adjustments before 18 Dec, 5:00 PM for one-click payroll sync.</p>
+              </div>
+            </div>
+            <div class="card stack" style="justify-content:space-between;">
+              <h2 style="font-size:14px;font-weight:700;">Direct HR Helpdesk Chat</h2>
+              <div id="chatMessages" class="stack-sm" style="max-height:220px;overflow-y:auto;font-size:12px;">
+                <div class="subcard"><strong>Arjun Verma · 10:15 AM</strong><div>Hi Balkar, my November overtime hours were updated—can you confirm payroll sync?</div></div>
+                <div class="subcard" style="background:var(--teal-soft);color:var(--teal-text);"><strong>Balkar Sohal (HR Exec) · 10:17 AM</strong><div>Checked and synced! You can view the updated breakdown in your Employee Profile.</div></div>
+              </div>
+              <form id="chatForm" style="display:flex;gap:8px;">
+                <input id="chatInput" type="text" placeholder="Type message or announcement..." class="input" />
+                <button type="submit" class="btn-primary">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: LOGIN / REGISTER -->
+        <section id="screen-auth" class="screen-panel hidden">
+          <div class="card stack" style="max-width:410px;margin:0 auto;">
+            <div style="text-align:center;">
+              <div class="brand-logo" style="margin:0 auto 8px;">PH</div>
+              <h2 style="font-size:16px;font-weight:700;">PulseHR Portal Access</h2>
+              <p style="font-size:12px;color:var(--muted);">Role-based sign-in with enterprise SSO &amp; MFA</p>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;">
+              <button type="button" id="authLoginTab" class="btn-primary">Login</button>
+              <button type="button" id="authRegTab" class="btn-outline" style="border:none;">Register</button>
+            </div>
+            <form id="authForm" class="stack" style="font-size:12px;">
+              <div id="regNameField" class="hidden">
+                <label style="color:var(--muted);">Full Name</label>
+                <input type="text" placeholder="e.g., Megha M." class="input" style="margin-top:4px;" />
+              </div>
+              <div>
+                <label style="color:var(--muted);">Work Email</label>
+                <input type="email" value="megha.hr@company.com" class="input" style="margin-top:4px;" />
+              </div>
+              <div>
+                <label style="color:var(--muted);">Password</label>
+                <input type="password" value="••••••••••" class="input" style="margin-top:4px;" />
+              </div>
+              <div>
+                <label style="color:var(--muted);">Role Workspace</label>
+                <select class="input" style="margin-top:4px;">
+                  <option>HR Manager</option><option>HR Executive</option><option>Talent Recruiter</option><option>Corporate Employee</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;padding:10px;">Continue to Dashboard</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- SCREEN 6: USER FLOW DIAGRAM -->
+        <section id="screen-userflow" class="screen-panel hidden">
+          <div class="card stack">
+            <div>
+              <h2 style="font-size:16px;font-weight:700;">App Navigation &amp; User Flow Diagram (CA 2 Q1)</h2>
+              <p style="font-size:12px;color:var(--muted);">Role-based UX flow connecting Login, Dashboard, Profile, Performance, Communication &amp; Sync</p>
+            </div>
+            <div style="overflow-x:auto;">
+              <svg viewBox="0 0 760 280" style="width:100%;min-width:600px;height:255px;">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"></path>
+                  </marker>
+                </defs>
+                <g stroke="#0F172A" stroke-width="1.5" fill="none" opacity="0.55" marker-end="url(#arrow)">
+                  <path d="M 140 140 L 195 140" />
+                  <path d="M 345 140 L 405 60" />
+                  <path d="M 345 140 L 405 140" />
+                  <path d="M 345 140 L 405 220" />
+                  <path d="M 555 60 L 610 100" />
+                  <path d="M 555 140 L 610 140" />
+                  <path d="M 555 220 L 610 180" />
+                </g>
+                <rect x="20" y="112" width="120" height="56" rx="8" fill="#ECFDF5" stroke="#0D9488" />
+                <text x="80" y="137" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A">1. Login / Reg</text>
+                <text x="80" y="154" text-anchor="middle" font-size="12" fill="#475569">SSO + Role Auth</text>
+
+                <rect x="200" y="106" width="145" height="68" rx="8" fill="#0D9488" stroke="#0D9488" />
+                <text x="272" y="135" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFFFFF">2. Dashboard</text>
+                <text x="272" y="154" text-anchor="middle" font-size="12" fill="#CCFBF1">KPIs + Alerts</text>
+
+                <rect x="410" y="32" width="145" height="54" rx="8" fill="#FFFFFF" stroke="#CBD5E1" />
+                <text x="482" y="56" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A">3. Emp. Profile</text>
+                <text x="482" y="73" text-anchor="middle" font-size="12" fill="#64748B">Records &amp; Payslips</text>
+
+                <rect x="410" y="113" width="145" height="54" rx="8" fill="#FFFFFF" stroke="#CBD5E1" />
+                <text x="482" y="137" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A">4. Perf. Review</text>
+                <text x="482" y="154" text-anchor="middle" font-size="12" fill="#64748B">OKRs &amp; 360°</text>
+
+                <rect x="410" y="194" width="145" height="54" rx="8" fill="#FFFFFF" stroke="#CBD5E1" />
+                <text x="482" y="218" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A">5. Comms Hub</text>
+                <text x="482" y="235" text-anchor="middle" font-size="12" fill="#64748B">Chat &amp; Policy Ack</text>
+
+                <rect x="615" y="95" width="125" height="90" rx="8" fill="#0F172A" stroke="#0F172A" />
+                <text x="677" y="130" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFFFFF">Actions &amp; Sync</text>
+                <text x="677" y="148" text-anchor="middle" font-size="12" fill="#94A3B8">Audit Trail +</text>
+                <text x="677" y="164" text-anchor="middle" font-size="12" fill="#94A3B8">0.14s Reports</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Record Modal -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <strong style="font-size:14px;">Edit Employee Record (Audit-Tracked)</strong>
+        <button id="closeEditModal" type="button">✕</button>
+      </div>
+      <form id="editRecordForm" class="stack" style="font-size:12px;">
+        <input type="hidden" id="editRowIndex" />
+        <div>
+          <label style="color:var(--muted);">Employee</label>
+          <input id="editEmpName" type="text" disabled class="input" style="margin-top:4px;opacity:0.75;" />
+        </div>
+        <div>
+          <label style="color:var(--muted);">Attendance Status</label>
+          <select id="editAttStatus" class="input" style="margin-top:4px;">
+            <option value="Present">Present</option><option value="Remote">Remote</option><option value="On Leave">On Leave</option>
+          </select>
+        </div>
+        <div>
+          <label style="color:var(--muted);">Overtime Hours</label>
+          <input id="editOvertime" type="number" min="0" max="40" class="input" style="margin-top:4px;" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="cancelEditBtn" class="btn-outline">Cancel</button>
+          <button type="submit" class="btn-primary">Save with Audit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Apply Leave Modal (Self-Service) -->
+  <div id="leaveModal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <strong style="font-size:14px;">Apply for Leave (Self-Service)</strong>
+        <button id="closeLeaveModal" type="button">✕</button>
+      </div>
+      <form id="leaveForm" class="stack" style="font-size:12px;">
+        <div>
+          <label style="color:var(--muted);">Leave Type</label>
+          <select id="leaveType" class="input" style="margin-top:4px;">
+            <option>Casual Leave (8 days left)</option>
+            <option>Sick Leave (4 days left)</option>
+            <option>Earned Leave (12 days left)</option>
+          </select>
+        </div>
+        <div>
+          <label style="color:var(--muted);">Duration (Days)</label>
+          <input id="leaveDays" type="number" min="1" max="10" value="1" class="input" style="margin-top:4px;" />
+        </div>
+        <div>
+          <label style="color:var(--muted);">Reason</label>
+          <input id="leaveReason" type="text" placeholder="e.g., Family travel" class="input" style="margin-top:4px;" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="cancelLeaveBtn" class="btn-outline">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Instant Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Help / FAQ Modal (Addresses Questionnaire Q8 & Q13) -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-box stack">
+      <div class="row-between">
+        <strong style="font-size:14px;">PulseHR Quick Guide &amp; Support</strong>
+        <button id="closeHelpModal" type="button">✕</button>
+      </div>
+      <div class="stack-sm" style="font-size:12px;color:var(--muted);">
+        <div class="subcard"><strong style="color:var(--text);">1. Zero-Lag Reports:</strong> Filter by department and click <em>Export CSV</em> for instant client-side aggregation.</div>
+        <div class="subcard"><strong style="color:var(--text);">2. Frictionless Edits:</strong> Click <em>Edit</em> on any employee row to update attendance/overtime with automatic audit logging.</div>
+        <div class="subcard"><strong style="color:var(--text);">3. CA 2 Presentation Modes:</strong> Use <em>Mode: UI / Wireframe</em> and <em>View: Desktop / Mobile</em> in the top bar for Q1 &amp; Q2 screenshots.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const personas = {
+      manager: {
+        title: "Welcome back, Megha M.",
+        role: "HR Manager · Strategic Oversight",
+        subtitle: "Real-time attendance, instant analytics, onboarding, benefits, and approvals in one zero-lag hub.",
+        kpis: [
+          { label: "Total Workforce", value: "248", delta: "+4.2% MoM", color: "#0D9488", bg: "#ECFDF5" },
+          { label: "Today's Attendance", value: "94.8%", delta: "235 checked in", color: "#059669", bg: "#ECFDF5" },
+          { label: "Pending Approvals", value: "3", delta: "Avg response 12m", color: "#EA580C", bg: "#FFF7ED" },
+          { label: "Engagement Score", value: "86/100", delta: "+6 pts vs Q3", color: "#2563EB", bg: "#EFF6FF" }
+        ]
+      },
+      executive: {
+        title: "Welcome back, Balkar Sohal",
+        role: "HR Executive · Daily Ops & Compliance",
+        subtitle: "One-click payroll sync, instant audit trails, and zero-friction record edits.",
+        kpis: [
+          { label: "Payroll Sync Rate", value: "100%", delta: "0 pending errors", color: "#059669", bg: "#ECFDF5" },
+          { label: "Leave Requests", value: "3", delta: "Ready to review", color: "#EA580C", bg: "#FFF7ED" },
+          { label: "Audit Edits Today", value: "14", delta: "Full trace active", color: "#0D9488", bg: "#ECFDF5" },
+          { label: "Policy Compliance", value: "93%", delta: "231/248 signed", color: "#2563EB", bg: "#EFF6FF" }
+        ]
+      },
+      recruiter: {
+        title: "Welcome back, Riya Sharma",
+        role: "Talent Recruiter · Hiring & Onboarding",
+        subtitle: "AI resume parsing, interview alerts, and smooth Day-1 employee onboarding.",
+        kpis: [
+          { label: "Open Requisitions", value: "11", delta: "4 urgent roles", color: "#0D9488", bg: "#ECFDF5" },
+          { label: "Shortlisted Today", value: "18", delta: "AI parsed in 2s", color: "#2563EB", bg: "#EFF6FF" },
+          { label: "Interviews Today", value: "6", delta: "Auto-reminders on", color: "#EA580C", bg: "#FFF7ED" },
+          { label: "Onboarding Ready", value: "9", delta: "100% docs verified", color: "#059669", bg: "#ECFDF5" }
+        ]
+      },
+      employee: {
+        title: "Welcome back, Arjun Verma",
+        role: "Corporate Employee · Self-Service",
+        subtitle: "Instant leave balance, one-tap payslips, benefits summary, and direct HR helpdesk.",
+        kpis: [
+          { label: "Monthly Attendance", value: "98%", delta: "19/19 working days", color: "#059669", bg: "#ECFDF5" },
+          { label: "Leave Balance", value: "12 Days", delta: "8 Casual · 4 Sick", color: "#0D9488", bg: "#ECFDF5" },
+          { label: "Latest Payslip", value: "Ready", delta: "Nov 2026 PDF", color: "#2563EB", bg: "#EFF6FF" },
+          { label: "Goal Progress", value: "92%", delta: "Q4 Appraisal open", color: "#EA580C", bg: "#FFF7ED" }
+        ]
+      }
+    };
+
+    const records = [
+      { name: "Arjun Verma", dept: "Engineering", status: "Present", overtime: 4, payroll: "Synced" },
+      { name: "Priya Nair", dept: "Sales & Ops", status: "Remote", overtime: 2, payroll: "Synced" },
+      { name: "Rohan Mehta", dept: "Engineering", status: "Present", overtime: 6, payroll: "Pending Sync" },
+      { name: "Simran Kaur", dept: "HR & Admin", status: "On Leave", overtime: 0, payroll: "Synced" },
+      { name: "Kabir Gill", dept: "Sales & Ops", status: "Present", overtime: 3, payroll: "Synced" }
+    ];
+
+    const approvals = [
+      { id: 1, title: "Arjun Verma · 2d Casual Leave", meta: "18–19 Dec · Engineering" },
+      { id: 2, title: "Rohan Mehta · 6h Overtime Sync", meta: "Release sprint · Verified" },
+      { id: 3, title: "New Policy · Hybrid Hours Ack", meta: "19 pending signatures" }
+    ];
+
+    const onboardingItems = [
+      { id: 1, name: "Ananya Kapoor · Product Designer", step: "Laptop & SSO provisioned", done: true },
+      { id: 2, name: "Devansh Rao · Data Analyst", step: "Verify bank & tax KYC", done: false },
+      { id: 3, name: "Devansh Rao · Data Analyst", step: "Assign Q4 mentor & orientation", done: false }
+    ];
+
+    const alerts = [
+      { id: 1, text: "Instant Alert: Arjun Verma submitted a 2-day leave request." },
+      { id: 2, text: "Payroll Reminder: 1 record awaiting one-click sync." },
+      { id: 3, text: "Performance Cycle: Q4 reviews close in 4 days." },
+      { id: 4, text: "Report Ready: Weekly Attendance exported in 0.14s." }
+    ];
+
+    const auditLogs = [
+      "18:45 · Balkar Sohal synced November payroll batch (248 employees).",
+      "17:20 · Megha M. approved Q4 KPI weights for Engineering."
+    ];
+
+    const profileData = [
+      { name: "Arjun Verma", role: "Software Engineer · Engineering", empId: "EMP-1042", attendance: "98%", leave: "12 Days Left", salary: "Nov 2026 Payslip Ready", manager: "Megha M." },
+      { name: "Megha M.", role: "HR Manager · People Operations", empId: "EMP-1003", attendance: "100%", leave: "15 Days Left", salary: "Nov 2026 Payslip Ready", manager: "VP People" },
+      { name: "Balkar Sohal", role: "HR Executive · Payroll & Compliance", empId: "EMP-1018", attendance: "97%", leave: "11 Days Left", salary: "Nov 2026 Payslip Ready", manager: "Megha M." },
+      { name: "Riya Sharma", role: "Talent Recruiter · Talent Acquisition", empId: "EMP-1027", attendance: "96%", leave: "14 Days Left", salary: "Nov 2026 Payslip Ready", manager: "Megha M." }
+    ];
+
+    const weeklyData = {
+      all: [93, 95, 94, 96, 95],
+      eng: [96, 97, 95, 98, 96],
+      sales: [89, 91, 90, 93, 92],
+      hr: [98, 98, 97, 99, 98]
+    };
+
+    let currentPersona = "manager";
+
+    function renderPersona() {
+      const p = personas[currentPersona];
+      document.getElementById("welcomeTitle").textContent = p.title;
+      document.getElementById("roleTag").textContent = p.role;
+      document.getElementById("welcomeSubtitle").textContent = p.subtitle;
+      document.getElementById("kpiSection").innerHTML = p.kpis.map(k => `
+        <div class="card">
+          <div class="row-between" style="align-items:flex-start;">
+            <div>
+              <div style="font-size:12px;color:var(--muted);">${k.label}</div>
+              <div style="font-size:22px;font-weight:700;margin-top:4px;color:${k.color};">${k.value}</div>
+            </div>
+            <div class="kpi-icon-box" style="background:${k.bg};color:${k.color};">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">${k.delta}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderChart() {
+      const dept = document.getElementById("deptFilter").value;
+      const vals = weeklyData[dept];
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+      const bars = vals.map((v, i) => {
+        const x = 45 + i * 100;
+        const h = Math.round((v / 100) * 120);
+        const y = 145 - h;
+        return `<g>
+          <rect x="${x}" y="${y}" width="46" height="${h}" rx="6" fill="#0D9488"></rect>
+          <text x="${x + 23}" y="${y - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A">${v}%</text>
+          <text x="${x + 23}" y="168" text-anchor="middle" font-size="12" fill="#64748B">${days[i]}</text>
+        </g>`;
+      }).join("");
+      document.getElementById("attendanceChart").innerHTML = `<line x1="25" y1="145" x2="535" y2="145" stroke="#CBD5E1" stroke-width="1"></line>${bars}`;
+    }
+
+    function renderApprovals() {
+      document.getElementById("pendingCountPill").textContent = `${approvals.length} pending`;
+      const list = document.getElementById("approvalList");
+      if (!approvals.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:18px;">All requests cleared!</div>`;
+        return;
+      }
+      list.innerHTML = approvals.map(item => `
+        <div class="subcard stack-sm">
+          <div>
+            <div style="font-size:12px;font-weight:600;">${item.title}</div>
+            <div style="font-size:12px;color:var(--muted);">${item.meta}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" onclick="handleApproval(${item.id}, 'Approved')" class="btn-primary" style="flex:1;">Approve</button>
+            <button type="button" onclick="handleApproval(${item.id}, 'Declined')" class="btn-outline" style="flex:1;">Decline</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.handleApproval = function(id, decision) {
+      const idx = approvals.findIndex(a => a.id === id);
+      if (idx > -1) {
+        const removed = approvals.splice(idx, 1)[0];
+        auditLogs.unshift(`Just now · ${personas[currentPersona].title.replace("Welcome back, ", "")} ${decision.toLowerCase()} "${removed.title}".`);
+        renderApprovals();
+        renderAuditLogs();
+      }
+    };
+
+    function renderOnboarding() {
+      document.getElementById("onboardingList").innerHTML = onboardingItems.map((o, idx) => `
+        <label class="subcard row-between" style="cursor:pointer;">
+          <div>
+            <div style="font-weight:600;${o.done ? 'text-decoration:line-through;opacity:0.65;' : ''}">${o.step}</div>
+            <div style="color:var(--muted);">${o.name}</div>
+          </div>
+          <input type="checkbox" ${o.done ? "checked" : ""} onchange="toggleOnboarding(${idx})" style="width:16px;height:16px;accent-color:var(--teal);" />
+        </label>
+      `).join("");
+    }
+
+    window.toggleOnboarding = function(idx) {
+      onboardingItems[idx].done = !onboardingItems[idx].done;
+      renderOnboarding();
+    };
+
+    function renderRecords() {
+      const q = document.getElementById("recordSearch").value.trim().toLowerCase();
+      const filtered = records.map((r, idx) => ({ ...r, idx })).filter(r => r.name.toLowerCase().includes(q) || r.dept.toLowerCase().includes(q));
+      document.getElementById("recordsTableBody").innerHTML = filtered.map(r => `
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td style="color:var(--muted);">${r.dept}</td>
+          <td><span class="pill">${r.status}</span></td>
+          <td>${r.overtime} hrs</td>
+          <td><strong style="color:${r.payroll === 'Synced' ? 'var(--success)' : 'var(--coral)'};">${r.payroll}</strong></td>
+          <td style="text-align:right;"><button type="button" onclick="openEditModal(${r.idx})" class="btn-outline">Edit</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAuditLogs() {
+      document.getElementById("auditLogList").innerHTML = auditLogs.slice(0, 4).map(l => `<div>• ${l}</div>`).join("");
+    }
+
+    function renderNotifs() {
+      document.getElementById("notifBadge").textContent = alerts.length;
+      const list = document.getElementById("notifList");
+      list.innerHTML = alerts.length
+        ? alerts.map(a => `<div class="subcard" style="font-size:12px;">${a.text}</div>`).join("")
+        : `<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">No unread alerts.</div>`;
+    }
+
+    function renderProfile() {
+      const p = profileData[Number(document.getElementById("profilePicker").value)];
+      document.getElementById("profileDetailCard").innerHTML = `
+        <div class="subcard stack-sm">
+          <div class="brand-logo">${p.name.split(" ").map(x => x[0]).join("")}</div>
+          <strong>${p.name}</strong>
+          <div style="font-size:12px;color:var(--muted);">${p.role}</div>
+          <div style="font-size:12px;">Employee ID: <strong>${p.empId}</strong></div>
+          <div style="font-size:12px;">Reporting To: <strong>${p.manager}</strong></div>
+        </div>
+        <div class="grid-2">
+          <div class="subcard"><div style="font-size:12px;color:var(--muted);">Attendance Rate</div><strong style="font-size:18px;color:var(--success);">${p.attendance}</strong><div style="font-size:12px;color:var(--muted);margin-top:4px;">Biometric &amp; mobile synced</div></div>
+          <div class="subcard"><div style="font-size:12px;color:var(--muted);">Leave Balance</div><strong style="font-size:18px;color:var(--teal);">${p.leave}</strong><div style="font-size:12px;color:var(--muted);margin-top:4px;">1-click leave enabled</div></div>
+          <div class="subcard"><div style="font-size:12px;color:var(--muted);">Payroll &amp; Tax</div><strong>${p.salary}</strong><div style="font-size:12px;color:var(--teal);margin-top:4px;">Instant PDF Export</div></div>
+          <div class="subcard"><div style="font-size:12px;color:var(--muted);">Policy Acknowledgments</div><strong style="color:var(--success);">100% Up to Date</strong><div style="font-size:12px;color:var(--muted);margin-top:4px;">Zero pending actions</div></div>
+        </div>
+      `;
+    }
+
+    function switchScreen(screen) {
+      document.querySelectorAll(".screen-panel").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`screen-${screen}`).classList.remove("hidden");
+      document.querySelectorAll("[data-screen]").forEach(btn => btn.classList.toggle("active", btn.dataset.screen === screen));
+    }
+
+    document.getElementById("mobileTabs").innerHTML = [
+      ["dashboard", "Dashboard"], ["profile", "Profile"], ["performance", "Performance"],
+      ["communication", "Comms"], ["auth", "Login"], ["userflow", "User Flow"]
+    ].map(([id, label]) => `<button data-screen="${id}" class="mobile-tab-btn">${label}</button>`).join("");
+
+    document.querySelectorAll("[data-screen]").forEach(btn => btn.addEventListener("click", () => switchScreen(btn.dataset.screen)));
+    document.getElementById("personaSelect").addEventListener("change", e => { currentPersona = e.target.value; renderPersona(); });
+    document.getElementById("wireframeToggle").addEventListener("click", e => {
+      e.target.textContent = document.getElementById("appRoot").classList.toggle("wireframe-mode") ? "Mode: Wireframe" : "Mode: UI";
+    });
+    document.getElementById("viewportToggle").addEventListener("click", e => {
+      e.target.textContent = document.getElementById("appRoot").classList.toggle("mobile-frame") ? "View: Mobile (396px)" : "View: Desktop";
+    });
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => document.getElementById("sidebarNav").classList.toggle("mobile-open"));
+    document.getElementById("notifBtn").addEventListener("click", () => document.getElementById("notifDropdown").classList.toggle("hidden"));
+    document.getElementById("markAllReadBtn").addEventListener("click", () => { alerts.length = 0; renderNotifs(); });
+    document.getElementById("customizeToggleBtn").addEventListener("click", () => document.getElementById("customizePanel").classList.toggle("hidden"));
+    document.querySelectorAll(".widget-toggle").forEach(cb => cb.addEventListener("change", () => document.getElementById(cb.dataset.widget).classList.toggle("hidden", !cb.checked)));
+
+    document.getElementById("syncPayrollBtn").addEventListener("click", () => {
+      records.forEach(r => r.payroll = "Synced");
+      renderRecords();
+      auditLogs.unshift(`Just now · One-Click Payroll Sync completed for all ${records.length} active sample records.`);
+      renderAuditLogs();
+      document.getElementById("syncBannerText").textContent = "Payroll & attendance synced across 248 records in 0.14s with full audit log.";
+      document.getElementById("syncBanner").classList.remove("hidden");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      auditLogs.unshift("Just now · Instant Attendance & Payroll CSV exported (0.14s).");
+      renderAuditLogs();
+      document.getElementById("syncBannerText").textContent = "Attendance & Payroll report generated in 0.14s (CSV ready).";
+      document.getElementById("syncBanner").classList.remove("hidden");
+    });
+
+    document.getElementById("deptFilter").addEventListener("change", renderChart);
+    document.getElementById("recordSearch").addEventListener("input", renderRecords);
+    document.getElementById("profilePicker").addEventListener("change", renderProfile);
+
+    window.openEditModal = function(idx) {
+      const r = records[idx];
+      document.getElementById("editRowIndex").value = idx;
+      document.getElementById("editEmpName").value = `${r.name} (${r.dept})`;
+      document.getElementById("editAttStatus").value = r.status;
+      document.getElementById("editOvertime").value = r.overtime;
+      document.getElementById("editModal").classList.remove("hidden");
+    };
+    document.getElementById("closeEditModal").addEventListener("click", () => document.getElementById("editModal").classList.add("hidden"));
+    document.getElementById("cancelEditBtn").addEventListener("click", () => document.getElementById("editModal").classList.add("hidden"));
+    document.getElementById("editRecordForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const idx = Number(document.getElementById("editRowIndex").value);
+      records[idx].status = document.getElementById("editAttStatus").value;
+      records[idx].overtime = Number(document.getElementById("editOvertime").value);
+      records[idx].payroll = "Synced";
+      auditLogs.unshift(`Just now · Updated ${records[idx].name} (${records[idx].status}, ${records[idx].overtime}h OT).`);
+      renderRecords();
+      renderAuditLogs();
+      document.getElementById("editModal").classList.add("hidden");
+    });
+
+    // Leave Modal
+    document.getElementById("applyLeaveBtn").addEventListener("click", () => document.getElementById("leaveModal").classList.remove("hidden"));
+    document.getElementById("closeLeaveModal").addEventListener("click", () => document.getElementById("leaveModal").classList.add("hidden"));
+    document.getElementById("cancelLeaveBtn").addEventListener("click", () => document.getElementById("leaveModal").classList.add("hidden"));
+    document.getElementById("leaveForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const days = document.getElementById("leaveDays").value;
+      const reason = document.getElementById("leaveReason").value.trim();
+      const who = personas[currentPersona].title.replace("Welcome back, ", "");
+      approvals.unshift({ id: Date.now(), title: `${who} · ${days}d Leave`, meta: `${reason} · Submitted now` });
+      alerts.unshift({ id: Date.now(), text: `New Leave Request: ${who} applied for ${days} day(s).` });
+      renderApprovals();
+      renderNotifs();
+      document.getElementById("leaveModal").classList.add("hidden");
+      document.getElementById("syncBannerText").textContent = `Leave request (${days} day(s)) submitted and routed to Real-Time Approvals.`;
+      document.getElementById("syncBanner").classList.remove("hidden");
+    });
+
+    // Help Modal
+    document.getElementById("helpBtn").addEventListener("click", () => document.getElementById("helpModal").classList.remove("hidden"));
+    document.getElementById("closeHelpModal").addEventListener("click", () => document.getElementById("helpModal").classList.add("hidden"));
+
+    document.getElementById("ratingRange").addEventListener("input", e => {
+      const val = Number(e.target.value);
+      const label = val >= 4.5 ? "Exceeds Expectations" : val >= 3.5 ? "Meets Expectations" : "Needs Coaching";
+      document.getElementById("ratingValue").textContent = `${val.toFixed(1)} / 5.0 (${label})`;
+    });
+    document.getElementById("reviewForm").addEventListener("submit", e => { e.preventDefault(); document.getElementById("reviewSavedMsg").classList.remove("hidden"); });
+    document.getElementById("chatForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      if (!input.value.trim()) return;
+      const div = document.createElement("div");
+      div.className = "subcard";
+      div.style.background = "var(--teal-soft)";
+      div.style.color = "var(--teal-text)";
+      div.innerHTML = `<strong>${personas[currentPersona].title.replace("Welcome back, ", "")} · Just now</strong><div>${input.value.replace(/</g, "&lt;")}</div>`;
+      document.getElementById("chatMessages").appendChild(div);
+      input.value = "";
+    });
+    document.getElementById("authLoginTab").addEventListener("click", () => {
+      document.getElementById("regNameField").classList.add("hidden");
+      document.getElementById("authLoginTab").className = "btn-primary";
+      document.getElementById("authRegTab").className = "btn-outline";
+      document.getElementById("authRegTab").style.border = "none";
+    });
+    document.getElementById("authRegTab").addEventListener("click", () => {
+      document.getElementById("regNameField").classList.remove("hidden");
+      document.getElementById("authRegTab").className = "btn-primary";
+      document.getElementById("authLoginTab").className = "btn-outline";
+      document.getElementById("authLoginTab").style.border = "none";
+    });
+    document.getElementById("authForm").addEventListener("submit", e => { e.preventDefault(); switchScreen("dashboard"); });
+
+    renderPersona();
+    renderChart();
+    renderApprovals();
+    renderOnboarding();
+    renderRecords();
+    renderAuditLogs();
+    renderNotifs();
+    renderProfile();
+    switchScreen("dashboard");
+  </script>
+</body>
+</html>
